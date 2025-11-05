@@ -1,42 +1,7 @@
+
+<app-nav class="" [userDisplayName]="userDisplayName"></app-nav>
 <div class="container-fluid vh-100 bg-light">
-  <!-- Header -->
-  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
-    <div class="container-fluid">
-      <div class="navbar-brand d-flex align-items-center">
-        <mat-icon class="text-primary me-2">assignment</mat-icon>
-        <span class="fw-bold">Daily Tasks</span>
-      </div>
-      <button class="btn btn-outline-danger" (click)="signOut()">
-        <mat-icon class="me-1">logout</mat-icon>
-        Sign Out
-      </button>
-    </div>
-  </nav>
-
-  <!-- Main Content -->
-  <div class="container-fluid py-4">
-    <div class="row mb-4">
-      <div class="col-md-6">
-        <h1 class="h2 fw-bold text-dark mb-2">
-          {{ userDisplayName ? 'Hello, ' + userDisplayName + '!' : 'Your Tasks' }}
-        </h1>
-        <p class="text-muted">Track your daily progress and stay productive</p>
-      </div>
-      <div class="col-md-6 text-md-end">
-        <div class="d-flex align-items-center justify-content-md-end gap-3">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body p-3 d-flex align-items-center">
-              <mat-icon class="text-primary me-2">task_alt</mat-icon>
-              <div>
-                <div class="h5 mb-0">{{ totalTasks }}</div>
-                <small class="text-muted">Total Tasks</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
+  <div class="">
     <!-- Filters Row -->
     <div class="row mb-3">
       <div class="col-md-4">
@@ -104,7 +69,7 @@
       <!-- Monthly Statistics -->
       <div class="row mb-4" *ngIf="!loading && totalTasks > 0">
         <div class="col-12">
-          <mat-card class="border-0 shadow-sm">
+          <mat-card class="shadow-sm">
             <mat-card-header>
               <mat-card-title class="h5 mb-0">
                 {{ monthFilter.value ? 'Monthly Statistics' : 'Overall Statistics' }}
@@ -115,39 +80,57 @@
             </mat-card-header>
 
             <mat-card-content class="pt-3">
-              <div class="row text-center">
+              <div class="row">
                 <div class="col-md-3 mb-3">
-                  <div class="stat-item">
-                    <div class="h4 text-primary mb-1">{{ getMonthlyWorkTimeFormatted() }}</div>
-                    <small class="text-muted">Total Work Time</small>
-                  </div>
+                  <mat-card>
+                    <mat-card-content class="text-center">
+                      <div class="h4 text-primary mb-1">{{ getMonthlyWorkTimeFormatted() }}</div>
+                      <small class="text-muted">Total Work Time</small>
+                    </mat-card-content>
+                  </mat-card>
                 </div>
+
                 <div class="col-md-3 mb-3">
-                  <div class="stat-item">
-                    <div class="h4 text-warning mb-1">{{ getMonthlyOvertimeFormatted() }}</div>
-                    <small class="text-muted">Overtime</small>
-                  </div>
+                  <mat-card>
+                    <mat-card-content class="text-center">
+                      <div class="h4 text-warning mb-1">{{ getMonthlyOvertimeFormatted() }}</div>
+                      <small class="text-muted">Overtime</small>
+                    </mat-card-content>
+                  </mat-card>
                 </div>
+
                 <div class="col-md-3 mb-3">
-                  <div class="stat-item">
-                    <div class="h4 text-info mb-1">{{ monthlyStats.workingDays }}</div>
-                    <small class="text-muted">Working Days</small>
-                  </div>
+                  <mat-card>
+                    <mat-card-content class="text-center">
+                      <div class="h4 text-info mb-1">{{ monthlyStats.workingDays }}</div>
+                      <small class="text-muted">Working Days</small>
+                    </mat-card-content>
+                  </mat-card>
                 </div>
+
                 <div class="col-md-3 mb-3">
-                  <div class="stat-item">
-                    <div class="h4 text-success mb-1">{{ monthlyStats.averageHoursPerDay | number:'1.1-1' }}h</div>
-                    <small class="text-muted">Avg Hours/Day</small>
-                  </div>
+                  <mat-card>
+                    <mat-card-content class="text-center">
+                      <div class="h4 text-success mb-1">{{ monthlyStats.averageHoursPerDay | number:'1.1-1' }}h</div>
+                      <small class="text-muted">Avg Hours/Day</small>
+                    </mat-card-content>
+                  </mat-card>
                 </div>
               </div>
 
               <div class="row mt-3" *ngIf="monthlyStats.totalOvertimeMinutes > 0">
                 <div class="col-12">
-                  <div class="alert alert-warning d-flex align-items-center">
-                    <strong>Overtime Alert:</strong>
-                    <span class="ms-2">You have {{ getMonthlyOvertimeFormatted() }} of overtime (rounded down to 15-minute intervals). Work ends at {{ WORK_END_TIME }} and standard work day is {{ WORK_HOURS_PER_DAY }} hours.</span>
-                  </div>
+                  <mat-card color="warn" class="mat-elevation-z1 bg-warning bg-opacity-10 text-white">
+                    <mat-card-content class="d-flex align-items-start">
+                      <div>
+                        <div class="text-dark fs-5 mb-2">Overtime Alert</div>
+                        <div class="text-dark">
+                          You have {{ getMonthlyOvertimeFormatted() }} of overtime (rounded down to 15-minute intervals).
+                          Work ends at {{ WORK_END_TIME }} and standard work day is {{ WORK_HOURS_PER_DAY }} hours.
+                        </div>
+                      </div>
+                    </mat-card-content>
+                  </mat-card>
                 </div>
               </div>
             </mat-card-content>

@@ -15,11 +15,13 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { Observable, startWith } from 'rxjs';
+import { Nav } from "../../components/nav/nav";
 import { Task } from '../../models/task.model';
 import { AuthService } from '../../services/auth.service';
 import { TaskService } from '../../services/task.service';
 import { UserService } from '../../services/user.service';
 import { AddTask } from '../add-task/add-task';
+import { MatDivider } from "@angular/material/divider";
 
 @Component({
   selector: 'app-task-list',
@@ -37,8 +39,10 @@ import { AddTask } from '../add-task/add-task';
     MatTableModule,
     MatPaginatorModule,
     MatSelectModule,
-    MatFormFieldModule
-  ],
+    MatFormFieldModule,
+    Nav,
+    MatDivider
+],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
 })
@@ -62,7 +66,7 @@ export class TaskList implements OnInit, AfterViewInit {
   dataSource = new MatTableDataSource<Task>();
 
   // Pagination
-  pageSize = 10;
+  pageSize = 5;
   pageIndex = 0;
   totalTasks = 0;
 
@@ -326,13 +330,16 @@ export class TaskList implements OnInit, AfterViewInit {
     const isHolidayDay = dayTasks.some(task => task.isHoliday);
 
     if (isHolidayDay) {
-      // If it's a holiday, you get FULL 24 hours as overtime regardless of worked time
-      // 24 hours = 1440 minutes
-      const FULL_DAY_MINUTES = 24 * 60; // 1440 minutes
+      // If it's a holiday, overtime is calculated based on actual worked time
+      // Holiday overtime = actual worked minutes (since all work on holidays is considered overtime)
+      let overtimeMinutes = 0;
 
-      let overtimeMinutes = Math.floor(FULL_DAY_MINUTES / this.OVERTIME_THRESHOLD) * this.OVERTIME_THRESHOLD;
+      if (totalDailyMinutes >= this.OVERTIME_THRESHOLD) {
+        // Round down to nearest 15-minute interval
+        overtimeMinutes = Math.floor(totalDailyMinutes / this.OVERTIME_THRESHOLD) * this.OVERTIME_THRESHOLD;
+      }
 
-      console.log(`Holiday day: ${totalDailyMinutes}min worked, but overtime = full 24h (${overtimeMinutes}min after rounding)`);
+      console.log(`Holiday day: ${totalDailyMinutes}min worked, overtime = ${overtimeMinutes}min (actual working hours)`);
 
       return {
         workMinutes: 0, // No regular work time on holidays
@@ -428,8 +435,26 @@ export class TaskList implements OnInit, AfterViewInit {
 
   calculateTaskOvertime(task: Task): string {
     if (task.isHoliday) {
-      // Holiday tasks get full 24 hours overtime
-      return '24h 0m';
+      // Holiday tasks get overtime based on actual worked time
+      const taskMinutes = this.calculateTaskMinutes(task.startTime, task.endTime);
+      let overtimeMinutes = 0;
+
+      if (taskMinutes >= this.OVERTIME_THRESHOLD) {
+        // Round down to nearest 15-minute interval
+        overtimeMinutes = Math.floor(taskMinutes / this.OVERTIME_THRESHOLD) * this.OVERTIME_THRESHOLD;
+      }
+
+      if (overtimeMinutes === 0) {
+        return '0m';
+      }
+
+      const hours = Math.floor(overtimeMinutes / 60);
+      const minutes = overtimeMinutes % 60;
+
+      if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+      }
+      return `${minutes}m`;
     }
 
     // For regular tasks, we need to check if this task contributes to daily overtime
@@ -489,12 +514,5 @@ export class TaskList implements OnInit, AfterViewInit {
     });
   }
 
-  async signOut() {
-    try {
-      await this.authService.signOut();
-      this.router.navigate(['/signin']);
-    } catch (error: any) {
-      this.snackBar.open(error.message || 'Failed to sign out', 'Close', { duration: 3000 });
-    }
-  }
+
 }

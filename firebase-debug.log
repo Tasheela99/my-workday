@@ -1,0 +1,22 @@
+[debug] [2025-11-04T11:22:04.805Z] ----------------------------------------------------------------------
+[debug] [2025-11-04T11:22:04.807Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\tasheelajayawickrama\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js login
+[debug] [2025-11-04T11:22:04.807Z] CLI Version:   14.23.0
+[debug] [2025-11-04T11:22:04.807Z] Platform:      win32
+[debug] [2025-11-04T11:22:04.808Z] Node Version:  v22.19.0
+[debug] [2025-11-04T11:22:04.808Z] Time:          Tue Nov 04 2025 16:52:04 GMT+0530 (India Standard Time)
+[debug] [2025-11-04T11:22:04.808Z] ----------------------------------------------------------------------
+[debug] 
+[info] i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data 
+[info] 
+[info] i  Firebase optionally collects CLI and Emulator Suite usage and error reporting information to help improve our products. Data is collected in accordance with Google's privacy policy (https://policies.google.com/privacy) and is not used to identify you. 
+[info] 
+[info] Visit this URL on this device to log in:
+[info] https://accounts.google.com/o/oauth2/auth?client_id=563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com&scope=email%20openid%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloudplatformprojects.readonly%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Ffirebase%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform&response_type=code&state=842963877&redirect_uri=http%3A%2F%2Flocalhost%3A9005
+[info] 
+[info] Waiting for authentication...
+[debug] [2025-11-04T11:22:07.473Z] Error: spawn cmd ENOENT
+    at ChildProcess._handle.onexit (node:internal/child_process:285:19)
+    at onErrorNT (node:internal/child_process:483:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[error] 
+[error] Error: An unexpected error has occurred.

@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Build and release outputs
+/release
+
 # Node
 /node_modules
 npm-debug.log

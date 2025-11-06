@@ -8,6 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmationDialogService } from '../../services/confirmation-dialog.service';
 
 @Component({
   selector: 'app-nav',
@@ -28,6 +29,7 @@ export class Nav {
 private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmationService = inject(ConfirmationDialogService);
 
   @Input() title: string = 'Daily Tasks';
   @Input() userDisplayName: string = '';
@@ -41,11 +43,17 @@ private readonly authService = inject(AuthService);
   }
 
   async signOut() {
-    try {
-      await this.authService.signOut();
-      this.router.navigate(['/signin']);
-    } catch (error: any) {
-      this.snackBar.open(error.message || 'Failed to sign out', 'Close', { duration: 3000 });
-    }
+    // Show confirmation dialog before signing out
+    this.confirmationService.confirmLogout().subscribe(async (confirmed) => {
+      if (confirmed) {
+        try {
+          await this.authService.signOut();
+          this.router.navigate(['/signin']);
+          this.snackBar.open('Successfully signed out', 'Close', { duration: 3000 });
+        } catch (error: any) {
+          this.snackBar.open(error.message || 'Failed to sign out', 'Close', { duration: 3000 });
+        }
+      }
+    });
   }
 }

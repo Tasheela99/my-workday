@@ -4,12 +4,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Task } from '../../models/task.model';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmationDialogService } from '../../services/confirmation-dialog.service';
 import { TaskService } from '../../services/task.service';
 
 @Component({
@@ -22,7 +24,8 @@ import { TaskService } from '../../services/task.service';
     MatToolbarModule,
     MatIconModule,
     MatSnackBarModule,
-    MatChipsModule
+    MatChipsModule,
+    MatMenuModule
   ],
   template: `
     <mat-toolbar color="primary">
@@ -73,13 +76,47 @@ import { TaskService } from '../../services/task.service';
                 <span class="duration-label">Duration:</span>
                 <span class="duration-value">{{ calculateDuration(task.startTime, task.endTime) }}</span>
               </div>
+
+              <div *ngIf="task.description" class="task-description">
+                <span class="description-label">Description:</span>
+                <span class="description-text">{{ task.description }}</span>
+              </div>
+
+              <div *ngIf="task.isHoliday && task.holidayType" class="holiday-info">
+                <mat-chip color="accent" selected>
+                  <mat-icon matChipAvatar>celebration</mat-icon>
+                  {{ task.holidayType }}
+                </mat-chip>
+              </div>
             </div>
           </mat-card-content>
 
           <mat-card-actions>
-            <span class="created-date">
-              Added: {{ task.createdAt | date:'short' }}
-            </span>
+            <div class="card-actions-container">
+              <span class="created-date">
+                Added: {{ task.createdAt | date:'short' }}
+              </span>
+
+              <div class="task-actions">
+                <button mat-icon-button
+                        [matMenuTriggerFor]="taskMenu"
+                        aria-label="Task options"
+                        class="task-menu-button">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #taskMenu="matMenu">
+                  <button mat-menu-item (click)="editTask(task)">
+                    <mat-icon>edit</mat-icon>
+                    <span>Edit Task</span>
+                  </button>
+                  <button mat-menu-item (click)="deleteTask(task)" class="delete-menu-item">
+                    <mat-icon>delete</mat-icon>
+                    <span>Delete Task</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
           </mat-card-actions>
         </mat-card>
       </div>
@@ -206,6 +243,56 @@ import { TaskService } from '../../services/task.service';
       align-items: center;
     }
 
+    .card-actions-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .task-menu-button {
+      color: #666;
+    }
+
+    .task-menu-button:hover {
+      color: #333;
+    }
+
+    .task-description {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .description-label {
+      font-weight: 500;
+      color: #666;
+      font-size: 0.875rem;
+    }
+
+    .description-text {
+      color: #333;
+      line-height: 1.4;
+    }
+
+    .holiday-info {
+      margin-top: 12px;
+    }
+
+    .delete-menu-item {
+      color: #f44336;
+    }
+
+    .delete-menu-item mat-icon {
+      color: #f44336;
+    }
+
     @media (max-width: 600px) {
       .container {
         padding: 16px;
@@ -223,6 +310,7 @@ export class TaskListComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmationService = inject(ConfirmationDialogService);
 
   tasks$!: Observable<Task[]>;
 
@@ -259,12 +347,39 @@ export class TaskListComponent implements OnInit {
     this.router.navigate(['/add-task']);
   }
 
+  editTask(task: Task) {
+    // Navigate to edit page with task ID
+    this.router.navigate(['/edit-task', task.id]);
+  }
+
+  deleteTask(task: Task) {
+    // Show confirmation dialog before deleting
+    this.confirmationService.confirmDeleteTask(task.title).subscribe(async (confirmed) => {
+      if (confirmed) {
+        try {
+          await this.taskService.deleteTask(task.id!);
+          this.snackBar.open('Task deleted successfully', 'Close', { duration: 3000 });
+          // Reload tasks to refresh the list
+          this.loadTasks();
+        } catch (error: any) {
+          this.snackBar.open(error.message || 'Failed to delete task', 'Close', { duration: 5000 });
+        }
+      }
+    });
+  }
+
   async signOut() {
-    try {
-      await this.authService.signOut();
-      this.router.navigate(['/signin']);
-    } catch (error: any) {
-      this.snackBar.open(error.message || 'Failed to sign out', 'Close', { duration: 3000 });
-    }
+    // Show confirmation dialog before signing out
+    this.confirmationService.confirmLogout().subscribe(async (confirmed) => {
+      if (confirmed) {
+        try {
+          await this.authService.signOut();
+          this.router.navigate(['/signin']);
+          this.snackBar.open('Successfully signed out', 'Close', { duration: 3000 });
+        } catch (error: any) {
+          this.snackBar.open(error.message || 'Failed to sign out', 'Close', { duration: 3000 });
+        }
+      }
+    });
   }
 }

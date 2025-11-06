@@ -13,15 +13,17 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { Observable, startWith } from 'rxjs';
 import { Nav } from "../../components/nav/nav";
 import { Task } from '../../models/task.model';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmationDialogService } from '../../services/confirmation-dialog.service';
 import { TaskService } from '../../services/task.service';
 import { UserService } from '../../services/user.service';
 import { AddTask } from '../add-task/add-task';
-import { MatDivider } from "@angular/material/divider";
+import { EditTaskDialogComponent } from '../edit-task/edit-task-dialog.component';
 
 @Component({
   selector: 'app-task-list',
@@ -40,8 +42,8 @@ import { MatDivider } from "@angular/material/divider";
     MatPaginatorModule,
     MatSelectModule,
     MatFormFieldModule,
-    Nav,
-    MatDivider
+    MatTooltipModule,
+    Nav
 ],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
@@ -54,6 +56,7 @@ export class TaskList implements OnInit, AfterViewInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly confirmationService = inject(ConfirmationDialogService);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -62,7 +65,7 @@ export class TaskList implements OnInit, AfterViewInit {
   userDisplayName = '';
 
   // Table configuration
-  displayedColumns: string[] = ['date', 'title', 'startTime', 'endTime', 'duration', 'overtime', 'holiday', 'createdAt'];
+  displayedColumns: string[] = ['date', 'title', 'startTime', 'endTime', 'duration', 'overtime', 'holiday', 'createdAt', 'actions'];
   dataSource = new MatTableDataSource<Task>();
 
   // Pagination
@@ -510,6 +513,39 @@ export class TaskList implements OnInit, AfterViewInit {
       if (result === true) {
         // Task was created successfully, refresh the list
         this.loadTasks();
+      }
+    });
+  }
+
+  editTask(task: Task) {
+    const dialogRef = this.dialog.open(EditTaskDialogComponent, {
+      width: '600px',
+      maxHeight: '90vh',
+      disableClose: false,
+      autoFocus: true,
+      data: task
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        // Task was updated successfully, refresh the list
+        this.loadTasks();
+      }
+    });
+  }
+
+  deleteTask(task: Task) {
+    // Show confirmation dialog before deleting
+    this.confirmationService.confirmDeleteTask(task.title).subscribe(async (confirmed) => {
+      if (confirmed) {
+        try {
+          await this.taskService.deleteTask(task.id!);
+          this.snackBar.open('Task deleted successfully', 'Close', { duration: 3000 });
+          // Refresh the task list
+          this.loadTasks();
+        } catch (error: any) {
+          this.snackBar.open(error.message || 'Failed to delete task', 'Close', { duration: 5000 });
+        }
       }
     });
   }

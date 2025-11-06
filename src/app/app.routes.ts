@@ -16,5 +16,15 @@ export const routes: Routes = [
     loadComponent: () => import('./tasks/task-list/task-list').then(m => m.TaskList),
     canActivate: [authGuard]
   },
+  {
+    path: 'add-task',
+    loadComponent: () => import('./tasks/add-task/add-task').then(m => m.AddTask),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'edit-task/:id',
+    loadComponent: () => import('./tasks/edit-task/edit-task.component').then(m => m.EditTaskComponent),
+    canActivate: [authGuard]
+  },
   { path: '**', redirectTo: '/signin' }
 ];

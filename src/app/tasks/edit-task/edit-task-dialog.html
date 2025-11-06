@@ -1,0 +1,156 @@
+<div class="text-center py-3">
+  <mat-icon class="text-primary mb-2" style="font-size: 2rem; width: 2rem; height: 2rem;">edit</mat-icon>
+</div>
+
+<div mat-dialog-content>
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+    <!-- Date Field -->
+    <div class="mb-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Task Date</mat-label>
+        <input matInput [matDatepicker]="datePicker" formControlName="date" required>
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <mat-error *ngIf="taskForm.get('date')?.hasError('required')">
+          Please select a date
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Time Fields Row -->
+    <div class="row mb-3">
+      <div class="col-md-6 mb-3 mb-md-0">
+        <div class="material-time-field">
+          <label for="startTime" class="material-time-label">
+            <mat-icon>schedule</mat-icon>
+            Start Time
+          </label>
+          <input
+            id="startTime"
+            type="time"
+            class="material-time-input"
+            formControlName="startTime"
+            required
+            [class.error]="taskForm.get('startTime')?.invalid && taskForm.get('startTime')?.touched">
+          <div class="material-time-error" *ngIf="taskForm.get('startTime')?.invalid && taskForm.get('startTime')?.touched">
+            Please select start time
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="material-time-field">
+          <label for="endTime" class="material-time-label">
+            <mat-icon>schedule</mat-icon>
+            End Time
+          </label>
+          <input
+            id="endTime"
+            type="time"
+            class="material-time-input"
+            formControlName="endTime"
+            required
+            [class.error]="taskForm.get('endTime')?.invalid && taskForm.get('endTime')?.touched">
+          <div class="material-time-error" *ngIf="taskForm.get('endTime')?.hasError('required') && taskForm.get('endTime')?.touched">
+            Please select end time
+          </div>
+          <div class="material-time-error" *ngIf="taskForm.get('endTime')?.hasError('invalidEndTime')">
+            End time must be after start time
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Description -->
+    <div class="mb-4">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Task Description</mat-label>
+        <textarea
+          matInput
+          formControlName="description"
+          rows="4"
+          placeholder="What task did you work on?"
+          maxlength="500">
+        </textarea>
+        <mat-hint align="end">
+          {{taskForm.get('description')?.value?.length || 0}}/500
+        </mat-hint>
+        <mat-error *ngIf="taskForm.get('description')?.hasError('required')">
+          Please enter a task description
+        </mat-error>
+        <mat-error *ngIf="taskForm.get('description')?.hasError('minlength')">
+          Description must be at least 3 characters long
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Holiday Section -->
+    <div class="mb-4">
+      <div class="d-flex align-items-center mb-3">
+        <mat-checkbox formControlName="isHoliday" class="me-2">
+          <span class="text-muted">Mark as Holiday</span>
+        </mat-checkbox>
+        <mat-icon class="text-warning ms-1" *ngIf="isHolidaySelected">celebration</mat-icon>
+      </div>
+
+      <!-- Holiday Type Field - Only show when holiday is checked -->
+      <div *ngIf="isHolidaySelected" class="animate-fade-in">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Holiday Type</mat-label>
+          <input
+            matInput
+            formControlName="holidayType"
+            placeholder="e.g., Christmas, New Year, Personal Leave, etc."
+            maxlength="100">
+          <mat-hint align="end">
+            {{taskForm.get('holidayType')?.value?.length || 0}}/100
+          </mat-hint>
+          <mat-error *ngIf="taskForm.get('holidayType')?.hasError('required')">
+            Please specify the type of holiday
+          </mat-error>
+          <mat-error *ngIf="taskForm.get('holidayType')?.hasError('minlength')">
+            Holiday type must be at least 2 characters
+          </mat-error>
+        </mat-form-field>
+
+        <div class="alert alert-warning d-flex align-items-center mt-2">
+          <mat-icon class="me-2">info</mat-icon>
+          <small>
+            <strong>Note:</strong> Holiday overtime is calculated based on actual working hours.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Duration Preview -->
+    <div class="alert alert-info d-flex align-items-center mb-4" *ngIf="getDuration()">
+      <mat-icon class="me-2">timer</mat-icon>
+      <div>
+        <small class="text-muted d-block">Estimated Duration</small>
+        <strong>{{ getDuration() }}</strong>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container text-center" *ngIf="isLoading">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p class="mt-3 text-muted">Loading task details...</p>
+    </div>
+  </form>
+</div>
+
+<div mat-dialog-actions class="d-flex gap-2 justify-content-end p-3">
+  <button type="button" mat-stroked-button (click)="onCancel()" [disabled]="isSaving">
+    <mat-icon class="me-1">close</mat-icon>
+    Cancel
+  </button>
+  <button
+    type="submit"
+    mat-raised-button
+    color="primary"
+    [disabled]="taskForm.invalid || isSaving"
+    (click)="onSubmit()">
+    <mat-icon *ngIf="!isSaving" class="me-1">save</mat-icon>
+    <mat-spinner *ngIf="isSaving" diameter="20" class="me-1"></mat-spinner>
+    {{ isSaving ? 'Saving...' : 'Update Task' }}
+  </button>
+</div>

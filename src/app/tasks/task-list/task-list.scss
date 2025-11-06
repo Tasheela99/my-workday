@@ -28,6 +28,41 @@
   padding: 1rem;
 }
 
+/* Action buttons styling */
+.action-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  margin: 0 2px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Action buttons container */
+.d-flex.gap-1 {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Delete button specific styling */
+.action-btn[color="warn"] {
+  &:hover {
+    background-color: rgba(244, 67, 54, 0.04);
+  }
+}
+
+/* Edit button specific styling */
+.action-btn[color="primary"] {
+  &:hover {
+    background-color: rgba(33, 150, 243, 0.04);
+  }
+}
+
 /* Responsive table adjustments */
 @media (max-width: 768px) {
   .mat-mdc-cell {

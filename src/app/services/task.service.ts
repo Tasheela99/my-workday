@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, Timestamp, addDoc, collection, getDocs, orderBy, query, where } from '@angular/fire/firestore';
+import { Firestore, Timestamp, addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, updateDoc, where } from '@angular/fire/firestore';
 import { Observable, from, map } from 'rxjs';
 import { Task } from '../models/task.model';
 import { AuthService } from './auth.service';
@@ -78,5 +78,61 @@ export class TaskService {
         })
       )
     );
+  }
+
+  async updateTask(taskId: string, updates: Partial<Omit<Task, 'id' | 'userId' | 'createdAt'>>): Promise<void> {
+    const user = this.authService.getCurrentUser();
+    if (!user) {
+      throw new Error('User must be authenticated to update tasks');
+    }
+
+    const taskRef = doc(this.firestore, 'tasks', taskId);
+
+    // Prepare update data
+    const updateData: any = {
+      updatedAt: Timestamp.now()
+    };
+
+    // Add fields that are being updated
+    if (updates.title !== undefined) updateData.title = updates.title;
+    if (updates.description !== undefined) updateData.description = updates.description;
+    if (updates.startTime !== undefined) updateData.startTime = updates.startTime;
+    if (updates.endTime !== undefined) updateData.endTime = updates.endTime;
+    if (updates.isHoliday !== undefined) updateData.isHoliday = updates.isHoliday;
+    if (updates.holidayType !== undefined) updateData.holidayType = updates.holidayType;
+    if (updates.date !== undefined) updateData.date = Timestamp.fromDate(updates.date);
+
+    console.log('Updating task in Firestore:', updateData);
+    await updateDoc(taskRef, updateData);
+  }
+
+  async deleteTask(taskId: string): Promise<void> {
+    const user = this.authService.getCurrentUser();
+    if (!user) {
+      throw new Error('User must be authenticated to delete tasks');
+    }
+
+    const taskRef = doc(this.firestore, 'tasks', taskId);
+    console.log('Deleting task from Firestore:', taskId);
+    await deleteDoc(taskRef);
+  }
+
+  async getTaskById(taskId: string): Promise<Task | null> {
+    const user = this.authService.getCurrentUser();
+    if (!user) {
+      throw new Error('User must be authenticated to get task');
+    }
+
+    // Since we need to get a single document, we'll use the getUserTasks and filter
+    // This ensures we only get tasks that belong to the current user
+    return new Promise((resolve, reject) => {
+      this.getUserTasks().subscribe({
+        next: (tasks) => {
+          const task = tasks.find(t => t.id === taskId);
+          resolve(task || null);
+        },
+        error: (error) => reject(error)
+      });
+    });
   }
 }

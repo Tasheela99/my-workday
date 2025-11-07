@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -21,7 +22,8 @@ import { AuthService } from '../../services/auth.service';
     MatInputModule,
     MatButtonModule,
     MatSnackBarModule,
-    MatIconModule
+    MatIconModule,
+    MatCheckboxModule
   ],
   templateUrl: './signin.html',
   styleUrl: './signin.scss',
@@ -37,15 +39,16 @@ export class Signin {
 
   signinForm: FormGroup = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
+    rememberMe: [this.authService.isRememberMeEnabled()]
   });
 
   async onSubmit() {
     if (this.signinForm.valid) {
       this.loading = true;
       try {
-        const { email, password } = this.signinForm.value;
-        await this.authService.signIn(email, password);
+        const { email, password, rememberMe } = this.signinForm.value;
+        await this.authService.signIn(email, password, rememberMe);
         this.snackBar.open('Welcome back! 👋', 'Close', { duration: 3000 });
         this.router.navigate(['/tasks']);
       } catch (error: any) {

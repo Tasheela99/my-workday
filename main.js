@@ -8,6 +8,7 @@ function createWindow() {
     fullscreen: false,
     maximized: true,
     frame: true,
+    icon: path.join(__dirname, 'public/my-daily-tasks-logo.png'),
     webPreferences: {
       nodeIntegration: true,
     },

@@ -37,11 +37,19 @@
     "files": [
       "dist/**/*",
       "main.js",
-      "package.json"
+      "package.json",
+      "public/my-daily-tasks-logo.png"
     ],
+    "icon": "public/my-daily-tasks-logo.png",
     "win": {
       "target": "nsis",
-      "icon": "src/assets/icon.ico"
+      "icon": "public/my-daily-tasks-logo.png"
+    },
+    "mac": {
+      "icon": "public/my-daily-tasks-logo.png"
+    },
+    "linux": {
+      "icon": "public/my-daily-tasks-logo.png"
     },
     "nsis": {
       "oneClick": false,

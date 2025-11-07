@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Auth, authState, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, User } from '@angular/fire/auth';
+import { Auth, authState, browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, setPersistence, signInWithEmailAndPassword, signOut, updatePassword, User } from '@angular/fire/auth';
 import { Observable } from 'rxjs';
 import { CreateUserData } from '../models/user.model';
 import { UserService } from './user.service';
@@ -10,6 +10,8 @@ import { UserService } from './user.service';
 export class AuthService {
   private readonly auth = inject(Auth);
   private readonly userService = inject(UserService);
+  private readonly REMEMBER_ME_KEY = 'remember_me_enabled';
+  private readonly REMEMBER_ME_EXPIRY = 'remember_me_expiry';
 
   user$: Observable<User | null> = authState(this.auth);
 
@@ -40,14 +42,39 @@ export class AuthService {
     }
   }
 
-  async signIn(email: string, password: string): Promise<void> {
-    const credential = await signInWithEmailAndPassword(this.auth, email, password);
+  async signIn(email: string, password: string, rememberMe: boolean = false): Promise<void> {
+    try {
+      // Set persistence based on remember me option
+      if (rememberMe) {
+        await setPersistence(this.auth, browserLocalPersistence);
+        // Store remember me preference with 30-day expiry
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 30);
+        localStorage.setItem(this.REMEMBER_ME_KEY, 'true');
+        localStorage.setItem(this.REMEMBER_ME_EXPIRY, expiryDate.toISOString());
+      } else {
+        await setPersistence(this.auth, browserSessionPersistence);
+        // Clear remember me preference
+        localStorage.removeItem(this.REMEMBER_ME_KEY);
+        localStorage.removeItem(this.REMEMBER_ME_EXPIRY);
+      }
 
-    // Create user document if it doesn't exist (for existing users who signed up before this feature)
-    await this.userService.createUserDocument(credential.user);
+      const credential = await signInWithEmailAndPassword(this.auth, email, password);
+
+      // Create user document if it doesn't exist (for existing users who signed up before this feature)
+      await this.userService.createUserDocument(credential.user);
+    } catch (error) {
+      // Clear remember me on failed login
+      localStorage.removeItem(this.REMEMBER_ME_KEY);
+      localStorage.removeItem(this.REMEMBER_ME_EXPIRY);
+      throw error;
+    }
   }
 
   async signOut(): Promise<void> {
+    // Clear remember me preference on explicit sign out
+    localStorage.removeItem(this.REMEMBER_ME_KEY);
+    localStorage.removeItem(this.REMEMBER_ME_EXPIRY);
     await signOut(this.auth);
   }
 
@@ -62,5 +89,41 @@ export class AuthService {
     }
 
     return await this.userService.getUserDocument(firebaseUser.uid);
+  }
+
+  async changePassword(newPassword: string): Promise<void> {
+    const user = this.getCurrentUser();
+    if (!user) {
+      throw new Error('No user is currently signed in');
+    }
+
+    await updatePassword(user, newPassword);
+  }
+
+  isRememberMeEnabled(): boolean {
+    const rememberMe = localStorage.getItem(this.REMEMBER_ME_KEY);
+    const expiry = localStorage.getItem(this.REMEMBER_ME_EXPIRY);
+
+    if (!rememberMe || !expiry) {
+      return false;
+    }
+
+    // Check if remember me has expired
+    const expiryDate = new Date(expiry);
+    const now = new Date();
+
+    if (now > expiryDate) {
+      // Clean up expired remember me
+      localStorage.removeItem(this.REMEMBER_ME_KEY);
+      localStorage.removeItem(this.REMEMBER_ME_EXPIRY);
+      return false;
+    }
+
+    return rememberMe === 'true';
+  }
+
+  clearRememberMe(): void {
+    localStorage.removeItem(this.REMEMBER_ME_KEY);
+    localStorage.removeItem(this.REMEMBER_ME_EXPIRY);
   }
 }
